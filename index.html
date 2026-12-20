@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo BH KT-PKD</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Favicon and PWA Meta -->
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#082136">
+    <link rel="apple-touch-icon" href="favicon.png">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/style.css?v=18">
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <div id="loadingText">Đang tải dữ liệu...</div>
+    </div>
+
+    <header class="header">
+        <div class="header-title">
+            <img src="favicon.png" alt="Logo" class="header-logo">
+            <span class="header-title-text">BÁO CÁO BH KT-PKD</span>
+        </div>
+    </header>
+
+    <div class="container form-container">
+        <form class="card form-card" autocomplete="off" onsubmit="event.preventDefault();">
+            <div class="form-tabs">
+                <button type="button" class="tab-btn active" onclick="switchTab('khaibao')">Khai báo căn</button>
+                <button type="button" class="tab-btn" onclick="switchTab('gopy')">Góp ý chỉnh sửa</button>
+            </div>
+            
+            <div class="card-body" style="padding-top: 0;">
+                <div id="tabKhaiBao">
+                    <div class="form-group">
+                    <label for="maCan">Mã căn <span style="color: red;">*</span></label>
+                    <input type="text" id="maCan" class="form-control" placeholder="VD: S2.01-2509" autocomplete="off">
+                </div>
+                
+                <div class="form-group-row">
+                    <div class="form-group-half">
+                        <label for="teamThucTe">Khối KD (Bán thực tế) <span style="color: red;">*</span></label>
+                        <div class="custom-select">
+                            <input type="text" id="teamThucTe" class="form-control select-input" placeholder="-- Tìm hoặc chọn phòng --" autocomplete="off">
+                            <div class="select-dropdown" id="dropdown-teamThucTe"></div>
+                            <svg class="select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                    </div>
+                    <div class="form-group-half">
+                        <label for="saleThucTe">Sale bán thực tế <span style="color: red;">*</span></label>
+                        <div class="custom-select">
+                            <input type="text" id="saleThucTe" class="form-control select-input" placeholder="-- Tìm hoặc chọn nhân sự --" autocomplete="off" disabled>
+                            <div class="select-dropdown" id="dropdown-saleThucTe"></div>
+                            <svg class="select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: -10px; margin-bottom: 24px;">
+                    <label style="display: flex; align-items: center; cursor: pointer; color: var(--brand-navy); font-weight: 500; font-size: 0.95rem;">
+                        <input type="checkbox" id="chkDungSo" checked style="margin-right: 8px; width: 18px; height: 18px; accent-color: var(--brand-gold);">
+                        Người bán cũng là người đứng số
+                    </label>
+                </div>
+
+                <div class="form-group-row" id="rowDungSo" style="display: none;">
+                    <div class="form-group-half">
+                        <label for="teamDungSo">Phòng KD (Đứng số)</label>
+                        <div class="custom-select">
+                            <input type="text" id="teamDungSo" class="form-control select-input" placeholder="-- Tìm hoặc chọn phòng --" autocomplete="off">
+                            <div class="select-dropdown" id="dropdown-teamDungSo"></div>
+                            <svg class="select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                    </div>
+                    <div class="form-group-half">
+                        <label for="saleDungSo">Sale đứng số</label>
+                        <div class="custom-select">
+                            <input type="text" id="saleDungSo" class="form-control select-input" placeholder="-- Trống = Bán thực tế --" autocomplete="off" disabled>
+                            <div class="select-dropdown" id="dropdown-saleDungSo"></div>
+                            <svg class="select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- BẢN ĐANG TẮT (MẶC ĐỊNH) 
+                <div class="form-group" style="margin-top: -10px; margin-bottom: 24px;">
+                    <label style="display: flex; align-items: center; cursor: not-allowed; color: var(--text-muted); font-weight: 500; font-size: 0.95rem; opacity: 0.7;">
+                        <input type="checkbox" id="chkDoiTac" disabled style="margin-right: 8px; width: 18px; height: 18px; accent-color: var(--brand-gold); cursor: not-allowed;">
+                        Đối tác bán
+                    </label>
+                </div>
+                -->
+                <!-- BẢN ĐANG BẬT (BỎ COMMENT ĐỂ SỬ DỤNG)-->
+                <div class="form-group" style="margin-top: -10px; margin-bottom: 24px;">
+                    <label style="display: flex; align-items: center; cursor: pointer; color: var(--brand-navy); font-weight: 500; font-size: 0.95rem;">
+                        <input type="checkbox" id="chkDoiTac" style="margin-right: 8px; width: 18px; height: 18px; accent-color: var(--brand-gold);">
+                        Đối tác bán
+                    </label>
+                </div>
+                
+
+                <div id="wrapperDoiTac" style="display: none;">
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label style="margin-bottom: 12px; display: block; color: var(--brand-navy); font-weight: 600;">Loại đối tác <span style="color: red;">*</span></label>
+                        <div style="display: flex; gap: 32px;">
+                            <label style="display: flex; align-items: center; cursor: pointer; font-weight: 500;">
+                                <input type="radio" name="loaiDoiTac" value="Pháp nhân" checked style="margin-right: 8px; width: 18px; height: 18px; accent-color: var(--brand-gold);">
+                                Đối tác Pháp nhân
+                            </label>
+                            <label style="display: flex; align-items: center; cursor: pointer; font-weight: 500;">
+                                <input type="radio" name="loaiDoiTac" value="Cá nhân" style="margin-right: 8px; width: 18px; height: 18px; accent-color: var(--brand-gold);">
+                                Đối tác Cá nhân
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group-half">
+                            <label for="tenDoiTac">Tên đối tác <span style="color: red;">*</span></label>
+                            <input type="text" id="tenDoiTac" class="form-control" placeholder="Nhập tên đối tác" autocomplete="off">
+                        </div>
+                        <div class="form-group-half">
+                            <label for="coCheDoiTac">Cơ chế đối tác <span style="color: red;">*</span></label>
+                            <input type="text" id="coCheDoiTac" class="form-control" placeholder="Cơ chế đối tác" inputmode="decimal" oninput="this.value = this.value.replace(/[^0-9.,]/g, '')" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group-row" id="rowCoChe">
+                    <div class="form-group-half">
+                        <label for="coCheGdKhoi">Cơ chế GĐ khối <span style="color: red;">*</span></label>
+                        <input type="text" id="coCheGdKhoi" class="form-control" placeholder="Cơ chế GĐ khối" inputmode="decimal" oninput="this.value = this.value.replace(/[^0-9.,]/g, '')" autocomplete="off">
+                    </div>
+                    <div class="form-group-half">
+                        <label for="coCheGdkd">Cơ chế GDKD <span style="color: red;">*</span></label>
+                        <input type="text" id="coCheGdkd" class="form-control" placeholder="Cơ chế GDKD" inputmode="decimal" oninput="this.value = this.value.replace(/[^0-9.,]/g, '')" autocomplete="off">
+                    </div>
+                    <div class="form-group-half">
+                        <label for="coCheSale">Cơ chế Sale <span style="color: red;">*</span></label>
+                        <input type="text" id="coCheSale" class="form-control" placeholder="Cơ chế Sale" inputmode="decimal" oninput="this.value = this.value.replace(/[^0-9.,]/g, '')" autocomplete="off">
+                    </div>
+                </div>
+                </div> <!-- End tabKhaiBao -->
+                
+                <div id="tabGopY" style="display: none;">
+                    <div class="form-group-row">
+                        <div class="form-group-half">
+                            <label for="teamGopY">Phòng KD <span style="color: red;">*</span></label>
+                            <div class="custom-select">
+                                <input type="text" id="teamGopY" class="form-control select-input" placeholder="-- Tìm hoặc chọn phòng --" autocomplete="off">
+                                <div class="select-dropdown" id="dropdown-teamGopY"></div>
+                                <svg class="select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </div>
+                        </div>
+                        <div class="form-group-half">
+                            <label for="saleGopY">Tên nhân sự <span style="color: red;">*</span></label>
+                            <div class="custom-select">
+                                <input type="text" id="saleGopY" class="form-control select-input" placeholder="-- Tìm hoặc chọn nhân sự --" autocomplete="off" disabled>
+                                <div class="select-dropdown" id="dropdown-saleGopY"></div>
+                                <svg class="select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sdtGopY">Số điện thoại liên hệ <span style="color: red;">*</span></label>
+                        <input type="text" id="sdtGopY" class="form-control" placeholder="VD: 0987654321" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="noiDungGopY">Nội dung góp ý / Yêu cầu chỉnh sửa <span style="color: red;">*</span></label>
+                        <textarea id="noiDungGopY" class="form-control" rows="6" placeholder="VD: Sửa mã căn S2.01-2509 thành S2.01-2510..." style="resize: vertical;"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer" style="justify-content: center; border-top: none; padding-top: 10px;">
+                <button type="button" class="btn btn-primary" onclick="submitData()" style="width: 100%; font-size: 1.1rem; padding: 14px; text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">
+                    GỬI BÁO CÁO
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Mobile Bottom Sheet Select -->
+    <div id="mobileSelectSheet" class="bottom-sheet-backdrop">
+        <div class="bottom-sheet">
+            <div class="bottom-sheet-header">
+                <div class="bottom-sheet-title" id="mobileSelectTitle">Chọn thông tin</div>
+                <button class="bottom-sheet-close" onclick="closeMobileSelect()">&times;</button>
+            </div>
+            <div class="bottom-sheet-search">
+                <input type="text" id="mobileSelectSearch" class="form-control" placeholder="Nhập để tìm kiếm..." autocomplete="off">
+            </div>
+            <div class="bottom-sheet-body" id="mobileSelectList">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Gửi dữ liệu thành công!</div>
+
+    <!-- Javascript -->
+    <script src="assets/js/app.js?v=18"></script>
+</body>
+</html>
